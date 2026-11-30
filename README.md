@@ -75,4 +75,4 @@ GitHub Actions 使用两种原生 runner，构建后执行实际协议传输和 
 - [贡献指南](CONTRIBUTING.md) · [安全策略](SECURITY.md) · [变更记录](CHANGELOG.md)
 - [上游来源与校验和](THIRD_PARTY.md) · [GPL 许可证](LICENSE)
 - 提供完整源代码、构建脚本、源码包和 SRPM，保留上游版权声明。
-- Sugarlight 是发行品牌；具体域名与 GitHub 所有者尚未配置，不猜测网站地址。
+- Sugarlight 是发行品牌；[GitHub 工程](https://github.com/SugarLighthouse/sugarlight-zmodem)。网站域名待配置。

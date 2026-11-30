@@ -7,18 +7,18 @@
 3. Complete the manual client matrix in COMPATIBILITY.md before a stable release.
 4. Push a matching tag, for example `v0.1.0`. CI refuses tags that differ from VERSION.
 5. CI builds both RPMs, SRPM, full corresponding source archives, portable
-   tarballs and checksums, then opens a **draft** GitHub Release. Review the
-   artifacts, add compatibility/release notes, then publish the draft.
+   tarballs and checksums, then publishes the GitHub Release. Review the release notes in
+   `.github/RELEASE_NOTES.md` and validate the tag before pushing it.
 6. For production distribution, sign RPMs using an offline/restricted signing
    key, publish its fingerprint, and provide verification instructions. Initial
    build artifacts are unsigned; checksums detect corruption, not publisher identity.
 
-No remote repository is configured in the source template. After creating an
-empty GitHub repo under your account, use:
+The project remote is `https://github.com/SugarLighthouse/sugarlight-zmodem`.
+For a new local clone, use:
 
 ```sh
-git remote add origin git@github.com:YOUR_ACCOUNT/sugarlight-zmodem.git
-git push -u origin main
+git clone https://github.com/SugarLighthouse/sugarlight-zmodem.git
+cd sugarlight-zmodem
 git tag v0.1.0
 git push origin v0.1.0
 ```

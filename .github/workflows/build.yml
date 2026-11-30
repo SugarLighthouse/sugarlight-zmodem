@@ -49,6 +49,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -72,11 +73,11 @@ jobs:
             done
           done
           (cd release && sha256sum *.rpm *.tar.gz > SHA256SUMS)
-      - name: Create draft release with corresponding sources
+      - name: Publish release with corresponding sources
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" release/* --draft \
-            --title "Sugarlight ZMODEM $RELEASE_TAG" --generate-notes
+          gh release create "$RELEASE_TAG" release/* \
+            --title "Sugarlight ZMODEM $RELEASE_TAG" --notes-file .github/RELEASE_NOTES.md

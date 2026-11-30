@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-11-30
 
 - Vendor official lrzsz 0.13.1 with original notices and source provenance.
 - Build slrz / slsz with rz / sz compatibility symlinks.
