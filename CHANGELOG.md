@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0 — Unreleased
+
+- Vendor official lrzsz 0.13.1 with original notices and source provenance.
+- Build slrz / slsz with rz / sz compatibility symlinks.
+- Static musl Linux RPMs and portable archives for x86_64 and aarch64.
+- Automated transfer, package installation, checksum and release workflows.

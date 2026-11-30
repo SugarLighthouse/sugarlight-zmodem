@@ -1,0 +1,82 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate version and tag
+        shell: bash
+        run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+      - name: Build static RPM and portable archive
+        run: |
+          docker build -f packaging/Containerfile -t sugarlight-builder .
+          docker run --rm -v "$PWD:/work" sugarlight-builder
+      - name: Validate RPM install, conflict, transfer and removal on Rocky 8
+        run: |
+          docker run --rm -e SUGARLIGHT_TEST_CONTAINER=1 -v "$PWD:/work:ro" rockylinux:8 \
+            bash -c 'dnf install -y python3 lrzsz && /work/scripts/test-install.sh'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Consolidate identical source artifacts and checksums
+        shell: bash
+        run: |
+          mkdir release
+          for directory in artifacts/linux-*; do
+            for file in "$directory"/*; do
+              name=$(basename "$file")
+              case "$name" in SHA256SUMS-*) continue ;; esac
+              if [ -e "release/$name" ]; then
+                # SRPM headers/tar metadata may differ between native builds.
+                case "$name" in *.src.rpm|sugarlight-zmodem-*.tar.gz)
+                  case "$name" in *-linux-*) cmp "$file" "release/$name" ;; esac ;;
+                  *) cmp "$file" "release/$name" ;;
+                esac
+              else
+                cp "$file" "release/$name"
+              fi
+            done
+          done
+          (cd release && sha256sum *.rpm *.tar.gz > SHA256SUMS)
+      - name: Create draft release with corresponding sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" release/* --draft \
+            --title "Sugarlight ZMODEM $RELEASE_TAG" --generate-notes

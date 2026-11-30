@@ -1,0 +1,17 @@
+name: Bug report
+description: Report a transfer or packaging failure
+title: "[Bug] "
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Linux release, uname -m, terminal client/version, slrz --version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction and expected behavior
+    validations:
+      required: true

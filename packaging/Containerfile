@@ -1,0 +1,5 @@
+FROM alpine:3.22
+RUN apk add --no-cache build-base linux-headers python3 rpm rpm-dev cpio coreutils findutils grep sed gawk gzip tar file binutils
+WORKDIR /work
+ENV CFLAGS="-Os" LDFLAGS="-static"
+CMD ["./scripts/package.sh"]
