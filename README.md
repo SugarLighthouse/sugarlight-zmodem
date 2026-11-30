@@ -51,7 +51,7 @@ SSH 使用交互 PTY；普通管道、某些跳板机和 tmux/screen 可能改�
 
 ## 开发与打包
 
-本地功能构建：C99 编译器、make、Python 3；不需要网络下载上游源码。
+本地功能构建：C99 编译器、make、patch、Python 3；不需要网络下载上游源码。
 
 ```sh
 make

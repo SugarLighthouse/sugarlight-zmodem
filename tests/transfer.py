@@ -16,12 +16,13 @@ import unittest
 parser = argparse.ArgumentParser()
 parser.add_argument('--bin-dir', type=Path, required=True)
 parser.add_argument('--reference-dir', type=Path)
+parser.add_argument('--case', help='Run one unittest case')
 args = parser.parse_args()
 binaries = args.bin_dir.resolve()
 reference = args.reference_dir.resolve() if args.reference_dir else None
 
 
-def transfer(sender, receiver, files, destination, receive_options=()):
+def transfer(sender, receiver, files, destination, receive_options=(), hold_final_ack=False):
     tx_master, tx_slave = pty.openpty()
     rx_master, rx_slave = pty.openpty()
     tty.setraw(tx_slave)
@@ -30,6 +31,8 @@ def transfer(sender, receiver, files, destination, receive_options=()):
     peers = {tx_master: rx_master, rx_master: tx_master}
     pending = {fd: bytearray() for fd in masters}
     readable = set(masters)
+    hold_sender = False
+    receiver_tail = b''
     for fd in masters:
         os.set_blocking(fd, False)
     env = dict(os.environ, LC_ALL='C', SHELL='/bin/sh')
@@ -45,11 +48,13 @@ def transfer(sender, receiver, files, destination, receive_options=()):
             tx_slave = rx_slave = None
             # Upstream permits three 10-second farewell retries after files
             # are complete. Leave room for that legitimate closing sequence.
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + (5 if hold_final_ack else 60)
             while rx.poll() is None or tx.poll() is None:
                 if time.monotonic() > deadline:
                     raise AssertionError('Transfer timed out')
-                ready, writable, _ = select.select(list(readable),
+                reads = [fd for fd in readable
+                         if not (hold_sender and fd == tx_master and tx.poll() is None)]
+                ready, writable, _ = select.select(reads,
                     [fd for fd in masters if pending[fd]], [], 0.05)
                 for fd in ready:
                     try:
@@ -61,6 +66,12 @@ def transfer(sender, receiver, files, destination, receive_options=()):
                             raise
                         data = b''
                     if data:
+                        if fd == rx_master and hold_final_ack:
+                            receiver_tail = (receiver_tail + data)[-128:]
+                            if b'\x18B08' in receiver_tail:  # ZHEX ZFIN
+                                # Read the sender's farewell only after it exits.
+                                # The bytes must survive terminal restoration.
+                                hold_sender = True
                         pending[peers[fd]].extend(data)
                     else:
                         readable.discard(fd)
@@ -70,6 +81,8 @@ def transfer(sender, receiver, files, destination, receive_options=()):
                     except BlockingIOError:
                         continue
                     del pending[fd][:count]
+            if hold_final_ack and not hold_sender:
+                raise AssertionError('ZFIN farewell was not observed')
             if rx.returncode or tx.returncode:
                 raise AssertionError(f'transfer exit status: rx={rx.returncode}, tx={tx.returncode}')
         except Exception as error:
@@ -119,6 +132,13 @@ class TransferTests(unittest.TestCase):
     def test_mixed_commands(self):
         self.roundtrip('slsz', 'rz')
 
+    def test_final_ack_survives_sender_exit(self):
+        source = self.source / 'farewell.txt'
+        source.write_bytes(b'Sugarlight')
+        transfer(binaries / 'slsz', binaries / 'slrz', [source], self.target,
+                 hold_final_ack=True)
+        self.assertEqual((self.target / source.name).read_bytes(), b'Sugarlight')
+
     def test_existing_file_is_preserved(self):
         (self.source / 'keep.txt').write_bytes(b'new')
         (self.target / 'keep.txt').write_bytes(b'original')
@@ -141,4 +161,4 @@ class TransferTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main(argv=['transfer.py'], verbosity=2)
+    unittest.main(argv=['transfer.py'] + ([args.case] if args.case else []), verbosity=2)

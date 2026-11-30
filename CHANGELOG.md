@@ -6,3 +6,5 @@
 - Build slrz / slsz with rz / sz compatibility symlinks.
 - Static musl Linux RPMs and portable archives for x86_64 and aarch64.
 - Automated transfer, package installation, checksum and release workflows.
+- Preserve pending terminal output during cleanup to avoid losing final
+  acknowledgements and triggering 30-second farewell retries.

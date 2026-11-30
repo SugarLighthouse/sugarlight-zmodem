@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate version and tag
         shell: bash
         run: |
@@ -37,7 +37,7 @@ jobs:
         run: |
           docker run --rm -e SUGARLIGHT_TEST_CONTAINER=1 -v "$PWD:/work:ro" rockylinux:8 \
             bash -c 'dnf install -y python3 lrzsz && /work/scripts/test-install.sh'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: dist/*
@@ -49,8 +49,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Consolidate identical source artifacts and checksums

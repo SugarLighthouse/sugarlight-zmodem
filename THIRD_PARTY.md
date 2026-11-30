@@ -15,3 +15,11 @@ implementation is upstream lrzsz, not a clean-room implementation. Distributed
 source archives and SRPMs include the complete corresponding source and scripts.
 Build toolchains (Alpine/musl/GCC) have their own licenses; musl's notice must
 accompany static binary distributions (see packaging/musl-COPYRIGHT).
+
+## Maintained build patches
+
+`patches/0001-preserve-pending-terminal-output.patch` changes terminal cleanup
+from TCIOFLUSH to TCIFLUSH. Discarding output can lose the final ZMODEM OO
+bytes or cancellation bytes before the transport reads them, forcing farewell
+retries. A regression test delays reading the sender's farewell until it exits.
+The patch is applied only to the private build copy; vendor/lrzsz remains pristine.

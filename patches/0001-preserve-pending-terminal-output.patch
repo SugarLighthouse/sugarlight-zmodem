@@ -1,0 +1,13 @@
+--- a/src/rbsb.c
++++ b/src/rbsb.c
+@@ -249,7 +249,9 @@
+ 			if (tcsetattr(fd,TCSANOW,&oldtty) < 0)
+ 				lrzsz_warning(0, _("tcsetattr failed: %s"), strerror(errno));
+ 		}
+-		tcflush(fd,TCIOFLUSH); /* flush input queue */
++		/* Flush unread input, preserving the final OO/cancel bytes that
++		 * may still be waiting for the terminal transport to read them. */
++		tcflush(fd,TCIFLUSH);
+ 		tcflow(fd,TCOON); /* restart output */
+ 
+ 		return OK;

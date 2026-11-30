@@ -12,6 +12,9 @@ rm -rf "$BUILD/source"
 mkdir -p "$BUILD/source"
 cp -Rp "$ROOT/vendor/lrzsz/." "$BUILD/source/"
 cd "$BUILD/source"
+for patchfile in "$ROOT"/patches/*.patch; do
+    patch -p1 < "$patchfile"
+done
 # Generated release files are included. Normalize their timestamp ordering
 # after a Git checkout, avoiding an unexpected build-time autotools dependency.
 touch aclocal.m4 configure config.h.in

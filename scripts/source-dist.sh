@@ -13,7 +13,7 @@ name = 'sugarlight-zmodem-' + version
 Path('dist').mkdir(exist_ok=True)
 # Explicit allowlist, stable metadata/order, and atomic publication for multiarch builds.
 roots = '''VERSION LICENSE Makefile README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
-THIRD_PARTY.md vendor scripts packaging tests docs .github .gitignore .gitattributes .dockerignore'''.split()
+THIRD_PARTY.md vendor patches scripts packaging tests docs .github .gitignore .gitattributes .dockerignore'''.split()
 paths = set()
 for root in roots:
     path = Path(root)
